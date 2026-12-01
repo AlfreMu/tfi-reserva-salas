@@ -13,7 +13,7 @@
   </header>
 
   <main>
-    <h1>Usuarios</h1>
+    <h1>Cuentas de usuario</h1>
     <p class="ayuda">Las cuentas nuevas quedan inactivas hasta que las actives. Antes de
       activar una, verificá que el email pertenezca a esa persona.</p>
 
@@ -21,9 +21,10 @@
       <div class="campo">
         <label for="filtro-estado">Estado</label>
         <select id="filtro-estado">
-          <option value="">Todos</option>
-          <option value="false">Inactivos (pendientes)</option>
-          <option value="true">Activos</option>
+          <option value="">Todas</option>
+          <option value="pendiente">Pendientes de activación</option>
+          <option value="activo">Activas</option>
+          <option value="baja">Dadas de baja</option>
         </select>
       </div>
       <div class="campo">

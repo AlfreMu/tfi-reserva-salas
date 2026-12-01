@@ -15,11 +15,15 @@ async function cargarAreas() {
 async function cargarUsuarios() {
   // URLSearchParams arma el "?clave=valor&..." y codifica los caracteres especiales.
   const parametros = new URLSearchParams();
+  // "pendiente" y "baja" son cuentas inactivas: se piden las inactivas y
+  // después se separan con el campo "pendiente" que manda la API.
   const estado = document.getElementById("filtro-estado").value;
   const areaId = document.getElementById("filtro-area").value;
   const texto = document.getElementById("filtro-texto").value.trim();
-  if (estado !== "") {
-    parametros.append("activo", estado);
+  if (estado === "activo") {
+    parametros.append("activo", "true");
+  } else if (estado !== "") {
+    parametros.append("activo", "false");
   }
   if (areaId !== "") {
     parametros.append("area_id", areaId);
@@ -29,7 +33,12 @@ async function cargarUsuarios() {
   }
 
   try {
-    const usuarios = await llamarApi("GET", "/api/usuarios?" + parametros.toString());
+    let usuarios = await llamarApi("GET", "/api/usuarios?" + parametros.toString());
+    if (estado === "pendiente") {
+      usuarios = usuarios.filter(function (u) { return u.pendiente; });
+    } else if (estado === "baja") {
+      usuarios = usuarios.filter(function (u) { return !u.pendiente; });
+    }
     dibujarTabla(usuarios);
   } catch (error) {
     mostrarMensaje(error.message, "error");
@@ -50,10 +59,21 @@ function dibujarTabla(usuarios) {
     agregarCelda(fila, usuario.email);
     agregarCelda(fila, "").appendChild(crearSelectorArea(usuario));
     agregarCelda(fila, "").appendChild(crearSelectorRol(usuario));
-    agregarCelda(fila, usuario.activo ? "Activo" : "Inactivo");
+    agregarCelda(fila, "").appendChild(crearEstadoUsuario(usuario));
     agregarCelda(fila, "").appendChild(crearBotonesAcciones(usuario));
     cuerpo.appendChild(fila);
   }
+  etiquetarTabla(cuerpo.closest("table"));
+}
+
+function crearEstadoUsuario(usuario) {
+  if (usuario.activo) {
+    return crearEstado("activo", "Activa");
+  }
+  if (usuario.pendiente) {
+    return crearEstado("pendiente", "Pendiente de activación");
+  }
+  return crearEstado("inactivo", "Dada de baja");
 }
 
 function crearSelectorArea(usuario) {
@@ -87,15 +107,15 @@ function crearSelectorRol(usuario) {
 
 function crearBotonesAcciones(usuario) {
   const botones = document.createElement("div");
-  botones.className = "botones";
+  botones.className = "acciones";
 
   if (usuario.activo) {
-    botones.appendChild(crearBoton("Desactivar", function () {
+    botones.appendChild(crearBoton("Dar de baja", function () {
       desactivar(usuario);
     }, "boton-peligro boton-chico"));
   } else {
-    botones.appendChild(crearBoton("Activar", function () {
-      guardarCambio(usuario, { activo: true }, "Se activó la cuenta.");
+    botones.appendChild(crearBoton("Activar cuenta", function () {
+      guardarCambio(usuario, { activo: true }, "Cuenta activada");
     }, "boton-chico"));
   }
 
@@ -105,11 +125,12 @@ function crearBotonesAcciones(usuario) {
   return botones;
 }
 
-function desactivar(usuario) {
-  const confirmado = confirm("¿Desactivar a " + usuario.nombre + " " + usuario.apellido +
-    "? Se cancelan todas sus reservas futuras.");
+async function desactivar(usuario) {
+  const confirmado = await confirmar("Dar de baja a " + usuario.nombre + " " + usuario.apellido,
+    "La cuenta deja de poder ingresar, su sesión se cierra y se cancelan sus reservas futuras. " +
+    "El historial se conserva y podés volver a activarla.", "Dar de baja");
   if (confirmado) {
-    guardarCambio(usuario, { activo: false }, "Se desactivó la cuenta y se cancelaron sus reservas futuras.");
+    guardarCambio(usuario, { activo: false }, "Cuenta dada de baja");
   }
 }
 
@@ -117,7 +138,7 @@ function desactivar(usuario) {
 async function guardarCambio(usuario, cambios, textoExito) {
   try {
     await llamarApi("PATCH", "/api/usuarios/" + usuario.id, cambios);
-    mostrarMensaje(textoExito + " (" + usuario.email + ")", "exito");
+    mostrarAviso(textoExito + ": " + usuario.nombre + " " + usuario.apellido + ".");
   } catch (error) {
     mostrarMensaje(error.message, "error");
   }
@@ -126,8 +147,9 @@ async function guardarCambio(usuario, cambios, textoExito) {
 }
 
 async function restablecerPassword(usuario) {
-  const confirmado = confirm("¿Restablecer la contraseña de " + usuario.email +
-    "? La contraseña actual deja de funcionar.");
+  const confirmado = await confirmar("Restablecer la contraseña de " + usuario.nombre,
+    "Se genera una contraseña temporal y la actual deja de funcionar. " +
+    "Al ingresar, " + usuario.nombre + " va a tener que elegir una nueva.", "Restablecer");
   if (!confirmado) {
     return;
   }
@@ -156,6 +178,9 @@ document.getElementById("formulario-filtros").addEventListener("submit", functio
   ocultarMensaje();
   cargarUsuarios();
 });
+// Los filtros se aplican apenas cambian.
+document.getElementById("filtro-estado").addEventListener("change", cargarUsuarios);
+document.getElementById("filtro-area").addEventListener("change", cargarUsuarios);
 
 async function iniciar() {
   const usuario = await iniciarPagina(true);

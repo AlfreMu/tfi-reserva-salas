@@ -2,21 +2,28 @@
 // 30 minutos y formulario para reservar.
 
 const campoFecha = document.getElementById("fecha");
-const campoCapacidad = document.getElementById("capacidad");
 const ventanaReserva = document.getElementById("ventana-reserva");
 const formularioReserva = document.getElementById("formulario-reserva");
 
 // Última respuesta de /api/disponibilidad (se usa al armar el formulario).
 let disponibilidad = null;
 
+// Capacidad mínima elegida con los botones "Personas" ("" = todas).
+let capacidadMinima = "";
+
+// Primer tramo tocado para reservar un rango: { sala, tramo, boton }.
+let seleccion = null;
+
 
 // ---------- Grilla ----------
 
 async function cargarGrilla() {
   ocultarMensaje();
+  seleccion = null;
+  document.getElementById("dia-elegido").textContent = fechaEnPalabras(campoFecha.value);
   let ruta = "/api/disponibilidad?fecha=" + campoFecha.value;
-  if (campoCapacidad.value !== "") {
-    ruta = ruta + "&capacidad_min=" + campoCapacidad.value;
+  if (capacidadMinima !== "") {
+    ruta = ruta + "&capacidad_min=" + capacidadMinima;
   }
 
   try {
@@ -28,10 +35,6 @@ async function cargarGrilla() {
 }
 
 function dibujarGrilla() {
-  document.getElementById("titulo-fecha").textContent =
-    "Disponibilidad del " + formatearFecha(disponibilidad.fecha) +
-    " (de " + disponibilidad.apertura + " a " + disponibilidad.cierre + ").";
-
   dibujarEncabezado();
 
   const cuerpo = document.querySelector("#grilla tbody");
@@ -60,6 +63,10 @@ function dibujarEncabezado() {
   for (const tramo of disponibilidad.tramos) {
     const columna = document.createElement("th");
     columna.textContent = tramo;
+    if (esTramoActual(tramo)) {
+      columna.className = "ahora";
+      columna.title = "Ahora";
+    }
     fila.appendChild(columna);
   }
   encabezado.appendChild(fila);
@@ -164,12 +171,63 @@ function crearCeldaLibre(sala, tramo) {
   }
 
   celda.className = "tramo-libre";
-  const boton = crearBoton("Libre", function () {
-    abrirFormularioReserva(sala, tramo);
+  if (esTramoActual(tramo)) {
+    celda.className = "tramo-libre ahora";
+  }
+  const boton = crearBoton("+", function () {
+    tocarTramoLibre(sala, tramo, boton);
   });
   boton.setAttribute("aria-label", "Reservar " + sala.nombre + " a las " + tramo);
   celda.appendChild(boton);
   return celda;
+}
+
+// Tramo que contiene la hora actual (solo si se está mirando el día de hoy).
+function esTramoActual(tramo) {
+  if (disponibilidad.fecha !== hoyEnArgentina()) {
+    return false;
+  }
+  const ahora = horaActualEnArgentina();
+  const siguiente = sumarMediaHora(tramo);
+  return tramo <= ahora && ahora < siguiente;
+}
+
+// "09:30" -> "10:00"
+function sumarMediaHora(hora) {
+  let horas = Number(hora.slice(0, 2));
+  let minutos = Number(hora.slice(3, 5)) + 30;
+  if (minutos === 60) {
+    horas = horas + 1;
+    minutos = 0;
+  }
+  return String(horas).padStart(2, "0") + ":" + String(minutos).padStart(2, "0");
+}
+
+// Reservar un rango con dos toques:
+// - primer toque: marca el tramo de inicio;
+// - segundo toque en la misma sala y más tarde: abre el formulario con ese rango;
+// - segundo toque en el mismo tramo: reserva media hora.
+function tocarTramoLibre(sala, tramo, boton) {
+  if (seleccion && seleccion.sala.id === sala.id && tramo >= seleccion.tramo) {
+    const inicio = seleccion.tramo;
+    limpiarSeleccion();
+    abrirFormularioReserva(sala, inicio, sumarMediaHora(tramo));
+    return;
+  }
+  limpiarSeleccion();
+  seleccion = { sala: sala, tramo: tramo, boton: boton };
+  boton.classList.add("seleccionado");
+  document.getElementById("ayuda-seleccion").textContent =
+    sala.nombre + " desde las " + tramo + ": tocá el último tramo que querés reservar (o el mismo para media hora).";
+}
+
+function limpiarSeleccion() {
+  if (seleccion) {
+    seleccion.boton.classList.remove("seleccionado");
+  }
+  seleccion = null;
+  document.getElementById("ayuda-seleccion").textContent =
+    "Tocá un tramo libre para empezar; tocá otro de la misma sala para elegir hasta qué hora.";
 }
 
 // Un tramo ya pasó si la fecha es anterior a hoy, o si es hoy y la hora ya pasó.
@@ -184,7 +242,7 @@ function tramoYaPaso(tramo) {
 
 // ---------- Formulario de reserva ----------
 
-function abrirFormularioReserva(sala, tramo) {
+function abrirFormularioReserva(sala, tramo, horaFin) {
   document.getElementById("mensaje-reserva").hidden = true;
   formularioReserva.reset();
 
@@ -209,7 +267,7 @@ function abrirFormularioReserva(sala, tramo) {
 
   const posicion = horasInicio.indexOf(tramo);
   document.getElementById("reserva-inicio").value = tramo;
-  document.getElementById("reserva-fin").value = horasFin[posicion];
+  document.getElementById("reserva-fin").value = horaFin || horasFin[posicion];
 
   ventanaReserva.showModal();
   document.getElementById("reserva-titulo").focus();
@@ -261,9 +319,8 @@ async function confirmarReserva(evento) {
     ventanaReserva.close();
     campoFecha.value = datos.fecha;
     await cargarGrilla();
-    mostrarMensaje("Reserva confirmada: " + reserva.titulo + " en " + reserva.sala +
-      ", " + formatearFecha(reserva.inicio) + " de " + formatearHora(reserva.inicio) +
-      " a " + formatearHora(reserva.fin) + ".", "exito");
+    mostrarAviso("Reserva creada: " + reserva.sala + ", " + formatearFecha(reserva.inicio) +
+      " de " + formatearHora(reserva.inicio) + " a " + formatearHora(reserva.fin) + ".");
   } catch (error) {
     // 409 (sala ocupada) o 400 (regla de negocio): mostramos el texto de la API.
     mostrarErrorReserva(error.message);
@@ -273,11 +330,32 @@ async function confirmarReserva(evento) {
 
 // ---------- Eventos e inicio ----------
 
-document.getElementById("formulario-filtros").addEventListener("submit", function (evento) {
-  evento.preventDefault();
+// Cambia de día con las flechas (dias = -1 o +1) o vuelve a hoy (dias = 0).
+function cambiarDia(dias) {
+  if (dias === 0) {
+    campoFecha.value = hoyEnArgentina();
+  } else {
+    campoFecha.value = sumarDias(campoFecha.value, dias);
+  }
   cargarGrilla();
-});
+}
+
+document.getElementById("dia-anterior").addEventListener("click", function () { cambiarDia(-1); });
+document.getElementById("dia-siguiente").addEventListener("click", function () { cambiarDia(1); });
+document.getElementById("dia-hoy").addEventListener("click", function () { cambiarDia(0); });
 campoFecha.addEventListener("change", cargarGrilla);
+
+// Botones de capacidad: se marca el elegido y se vuelve a cargar la grilla.
+for (const chip of document.querySelectorAll(".chip")) {
+  chip.addEventListener("click", function () {
+    for (const otro of document.querySelectorAll(".chip")) {
+      otro.setAttribute("aria-pressed", "false");
+    }
+    chip.setAttribute("aria-pressed", "true");
+    capacidadMinima = chip.dataset.capacidad;
+    cargarGrilla();
+  });
+}
 document.getElementById("reserva-sala").addEventListener("change", actualizarCapacidad);
 formularioReserva.addEventListener("submit", confirmarReserva);
 document.getElementById("boton-cerrar-reserva").addEventListener("click", function () {

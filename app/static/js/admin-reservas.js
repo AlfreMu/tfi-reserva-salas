@@ -77,6 +77,7 @@ function dibujarTabla(reservas) {
     }
     cuerpo.appendChild(fila);
   }
+  etiquetarTabla(cuerpo.closest("table"));
 }
 
 // "Confirmada", o "Cancelada el dd/mm/aaaa: motivo".
@@ -109,7 +110,7 @@ async function confirmarCancelacion(evento) {
   try {
     await llamarApi("POST", "/api/reservas/" + reservaACancelar.id + "/cancelar", { motivo: motivo });
     ventanaCancelar.close();
-    mostrarMensaje("La reserva se canceló.", "exito");
+    mostrarAviso("Reserva cancelada.");
     cargarReservas();
   } catch (error) {
     const mensaje = document.getElementById("mensaje-cancelar");

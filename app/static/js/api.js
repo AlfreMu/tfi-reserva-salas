@@ -113,43 +113,120 @@ async function iniciarPagina(soloAdmin) {
   return usuario;
 }
 
-// Dibuja el menú de navegación dentro de <nav id="menu">.
+// Dibuja el menú dentro de <nav id="menu">:
+//   Reservar · Mis reservas · Administración ▾ (solo admin) · Nombre ▾
+// Los desplegables son <details>: abren y cierran sin JavaScript.
 function armarMenu(usuario) {
   const menu = document.getElementById("menu");
   menu.innerHTML = "";
 
-  // Si debe cambiar la contraseña, solo se muestra la opción de salir.
+  // Si debe cambiar la contraseña, solo se muestra el menú del usuario.
   if (!usuario.debe_cambiar_password) {
     agregarEnlace(menu, "grilla.html", "Reservar");
     agregarEnlace(menu, "mis-reservas.html", "Mis reservas");
     if (usuario.rol === "admin") {
-      agregarEnlace(menu, "admin-reservas.html", "Reservas");
-      agregarEnlace(menu, "admin-usuarios.html", "Usuarios");
-      agregarEnlace(menu, "admin-salas.html", "Salas");
-      agregarEnlace(menu, "admin-areas.html", "Áreas");
-      agregarEnlace(menu, "admin-auditoria.html", "Auditoría");
+      const lista = crearDesplegable(menu, "Administración", "");
+      agregarEnlace(lista, "admin-reservas.html", "Reservas");
+      const usuarios = agregarEnlace(lista, "admin-usuarios.html", "Usuarios");
+      agregarEnlace(lista, "admin-salas.html", "Salas");
+      agregarEnlace(lista, "admin-areas.html", "Áreas");
+      agregarEnlace(lista, "admin-auditoria.html", "Auditoría");
+      mostrarCuentasPendientes(usuarios);
     }
-    agregarEnlace(menu, "cambiar-password.html", "Contraseña");
   }
 
-  const nombre = document.createElement("span");
-  nombre.className = "menu-usuario";
-  nombre.textContent = usuario.nombre + " " + usuario.apellido;
-  menu.appendChild(nombre);
-
-  const botonSalir = crearBoton("Salir", cerrarSesion, "boton-secundario");
-  menu.appendChild(botonSalir);
+  const rol = usuario.rol === "admin" ? "Administrador" : usuario.area;
+  const listaUsuario = crearDesplegable(menu, usuario.nombre + " " + usuario.apellido, "menu-derecha");
+  const detalle = document.createElement("span");
+  detalle.className = "usuario-rol";
+  detalle.textContent = usuario.email + " · " + rol;
+  listaUsuario.appendChild(detalle);
+  listaUsuario.appendChild(document.createElement("hr"));
+  if (!usuario.debe_cambiar_password) {
+    agregarEnlace(listaUsuario, "cambiar-password.html", "Cambiar contraseña");
+  }
+  listaUsuario.appendChild(crearBoton("Salir", cerrarSesion));
 }
 
-function agregarEnlace(menu, pagina, texto) {
+// Crea un <details> con su título y devuelve la lista donde van los enlaces.
+function crearDesplegable(contenedor, titulo, clase) {
+  const desplegable = document.createElement("details");
+  desplegable.className = "desplegable " + clase;
+  const resumen = document.createElement("summary");
+  resumen.textContent = titulo;
+  desplegable.appendChild(resumen);
+  const lista = document.createElement("div");
+  lista.className = "desplegable-lista";
+  desplegable.appendChild(lista);
+  contenedor.appendChild(desplegable);
+  return lista;
+}
+
+function agregarEnlace(contenedor, pagina, texto) {
   const enlace = document.createElement("a");
   enlace.href = pagina;
   enlace.textContent = texto;
   if (estoyEnLaPagina(pagina)) {
     enlace.setAttribute("aria-current", "page");
   }
-  menu.appendChild(enlace);
+  contenedor.appendChild(enlace);
+  return enlace;
 }
+
+// Agrega al enlace "Usuarios" la cantidad de cuentas que esperan activación.
+async function mostrarCuentasPendientes(enlace) {
+  try {
+    const inactivos = await llamarApi("GET", "/api/usuarios?activo=false");
+    const pendientes = inactivos.filter(function (u) { return u.pendiente; }).length;
+    if (pendientes > 0) {
+      const insignia = document.createElement("span");
+      insignia.className = "insignia";
+      insignia.textContent = pendientes;
+      insignia.title = pendientes + " cuenta(s) esperando activación";
+      enlace.appendChild(insignia);
+      // También en el título del desplegable, para verlo sin abrirlo.
+      const resumen = enlace.closest("details").querySelector("summary");
+      resumen.appendChild(insignia.cloneNode(true));
+    }
+  } catch (error) {
+    // Si falla, simplemente no se muestra el número.
+  }
+}
+
+
+// ---------- Marca, pie y menú en celular (todas las pantallas) ----------
+
+// Completa el encabezado con el logo de CREA, agrega el pie con el logo de la
+// UTN y el ícono de la pestaña. Corre en todas las pantallas, con o sin sesión.
+function decorarPagina() {
+  const icono = document.createElement("link");
+  icono.rel = "icon";
+  icono.href = "img/crea.png";
+  document.head.appendChild(icono);
+
+  const marca = document.querySelector(".marca");
+  if (marca) {
+    marca.innerHTML = '<img src="img/crea.png" alt="CREA"><span>Reserva de Salas</span>';
+  }
+
+  // Botón ☰ para abrir el menú en pantallas chicas.
+  const menu = document.getElementById("menu");
+  if (menu) {
+    const botonMenu = crearBoton("☰", function () {
+      menu.classList.toggle("abierto");
+    }, "boton-menu");
+    botonMenu.setAttribute("aria-label", "Abrir menú");
+    menu.before(botonMenu);
+  }
+
+  const pie = document.createElement("footer");
+  pie.className = "pie";
+  pie.innerHTML = '<img src="img/utn.png" alt="UTN.BA - Centro de e-Learning">' +
+    "<span>Trabajo Final Integrador · Tecnicatura Universitaria en Programación</span>";
+  document.body.appendChild(pie);
+}
+
+document.addEventListener("DOMContentLoaded", decorarPagina);
 
 async function cerrarSesion() {
   try {
@@ -223,6 +300,71 @@ function ocultarMensaje() {
   document.getElementById("mensaje").hidden = true;
 }
 
+// Aviso flotante que se va solo a los 4 segundos ("Reserva creada").
+// tipo: "exito" (por defecto) o "error".
+function mostrarAviso(texto, tipo) {
+  const aviso = document.createElement("div");
+  aviso.className = "aviso" + (tipo === "error" ? " aviso-error" : "");
+  aviso.setAttribute("role", "status");
+  aviso.textContent = texto;
+  document.body.appendChild(aviso);
+  setTimeout(function () { aviso.remove(); }, 4000);
+}
+
+// Pide confirmación antes de una acción que no se puede deshacer.
+// Devuelve una promesa que vale true si la persona confirma.
+function confirmar(titulo, texto, textoBoton) {
+  return new Promise(function (resolver) {
+    const ventana = document.createElement("dialog");
+    ventana.innerHTML = "<h2></h2><p></p><div class='botones'></div>";
+    ventana.querySelector("h2").textContent = titulo;
+    ventana.querySelector("p").textContent = texto;
+    const botones = ventana.querySelector(".botones");
+    botones.appendChild(crearBoton(textoBoton, function () { cerrar(true); }, "boton-peligro"));
+    botones.appendChild(crearBoton("Volver", function () { cerrar(false); }, "boton-secundario"));
+    ventana.addEventListener("cancel", function () { cerrar(false); });
+    document.body.appendChild(ventana);
+    ventana.showModal();
+
+    function cerrar(respuesta) {
+      ventana.close();
+      ventana.remove();
+      resolver(respuesta);
+    }
+  });
+}
+
+// Etiqueta de color para un estado: "activo", "inactivo" o "pendiente".
+function crearEstado(tipo, texto) {
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "estado estado-" + tipo;
+  etiqueta.textContent = texto;
+  return etiqueta;
+}
+
+// Filtra las filas de una tabla mientras se escribe en un buscador.
+function conectarBuscador(campo, cuerpoTabla) {
+  campo.addEventListener("input", function () {
+    const texto = campo.value.trim().toLowerCase();
+    for (const fila of cuerpoTabla.rows) {
+      fila.hidden = !fila.textContent.toLowerCase().includes(texto);
+    }
+  });
+}
+
+// "2026-12-02" -> "miércoles 2 de diciembre"
+function fechaEnPalabras(fecha) {
+  const dia = new Date(fecha + "T12:00:00");
+  return dia.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+}
+
+// Suma (o resta) días a una fecha "YYYY-MM-DD".
+function sumarDias(fecha, dias) {
+  const dia = new Date(fecha + "T12:00:00");
+  dia.setDate(dia.getDate() + dias);
+  return dia.toLocaleDateString("en-CA");
+}
+
 // Crea un botón con su texto y lo que hace al hacerle click.
 function crearBoton(texto, alHacerClick, clase) {
   const boton = document.createElement("button");
@@ -242,6 +384,22 @@ function agregarCelda(fila, texto) {
   celda.textContent = texto;
   fila.appendChild(celda);
   return celda;
+}
+
+// En el celular las tablas de administración se ven como fichas: cada dato
+// muestra al lado el título de su columna, que se copia a data-titulo.
+// Se llama después de dibujar la tabla.
+function etiquetarTabla(tabla) {
+  tabla.classList.add("tabla-fichas");
+  const titulos = tabla.tHead.rows[0].cells;
+  for (const fila of tabla.tBodies[0].rows) {
+    for (const celda of fila.cells) {
+      const titulo = titulos[celda.cellIndex];
+      if (titulo) {
+        celda.dataset.titulo = titulo.textContent;
+      }
+    }
+  }
 }
 
 // Agrega una opción a un <select>.

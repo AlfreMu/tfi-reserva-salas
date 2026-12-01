@@ -18,7 +18,7 @@
     <p id="mensaje" class="mensaje" role="alert" hidden></p>
 
     <form id="formulario-sala" class="caja">
-      <h2 id="titulo-formulario">Nueva sala</h2>
+      <h2 id="titulo-formulario">Agregar una sala</h2>
       <!-- Si tiene un id, el formulario está editando esa sala; si está vacío, crea una nueva. -->
       <input id="sala-id" type="hidden">
       <div class="fila-campos">
@@ -44,6 +44,11 @@
         <button type="button" id="boton-cancelar-edicion" class="boton-secundario" hidden>Cancelar edición</button>
       </div>
     </form>
+
+    <div class="campo buscador">
+      <label for="buscar-sala">Buscar</label>
+      <input id="buscar-sala" type="search" placeholder="Nombre, piso o equipamiento">
+    </div>
 
     <div class="tabla-desplazable">
       <table>

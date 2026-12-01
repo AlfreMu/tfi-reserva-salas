@@ -14,21 +14,27 @@
 
   <main>
     <h1>Auditoría</h1>
-    <p class="ayuda">Acciones de administración registradas por el sistema.</p>
+    <p class="ayuda">Registro de las acciones de administración: quién hizo qué, sobre qué y cuándo.</p>
 
-    <form id="formulario-filtros" class="caja fila-campos">
+    <div class="caja fila-campos">
       <div class="campo">
-        <label for="limite">Cantidad de registros</label>
-        <select id="limite">
-          <option value="50">Últimos 50</option>
-          <option value="100" selected>Últimos 100</option>
-          <option value="500">Últimos 500</option>
+        <label for="filtro-tipo">Mostrar</label>
+        <select id="filtro-tipo">
+          <option value="">Todo</option>
+          <option value="usuario">Cuentas de usuario</option>
+          <option value="sala">Salas</option>
+          <option value="area">Áreas</option>
         </select>
       </div>
       <div class="campo">
-        <button type="submit">Actualizar</button>
+        <label for="limite">Cantidad</label>
+        <select id="limite">
+          <option value="50">Últimas 50 acciones</option>
+          <option value="100" selected>Últimas 100 acciones</option>
+          <option value="500">Últimas 500 acciones</option>
+        </select>
       </div>
-    </form>
+    </div>
 
     <p id="mensaje" class="mensaje" role="alert" hidden></p>
 
@@ -37,9 +43,9 @@
         <thead>
           <tr>
             <th>Fecha y hora</th>
-            <th>Usuario</th>
-            <th>Acción</th>
-            <th>Entidad</th>
+            <th>Quién</th>
+            <th>Qué hizo</th>
+            <th>Sobre</th>
             <th>Detalle</th>
           </tr>
         </thead>

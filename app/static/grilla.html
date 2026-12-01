@@ -15,27 +15,33 @@
   <main>
     <h1>Reservar una sala</h1>
 
-    <form id="formulario-filtros" class="caja fila-campos">
-      <div class="campo">
-        <label for="fecha">Fecha</label>
-        <input id="fecha" type="date" required>
+    <div class="barra-grilla">
+      <div class="navegacion-dia">
+        <button type="button" id="dia-anterior" class="boton-secundario" aria-label="Día anterior">◀</button>
+        <button type="button" id="dia-hoy" class="boton-secundario">Hoy</button>
+        <button type="button" id="dia-siguiente" class="boton-secundario" aria-label="Día siguiente">▶</button>
+        <label for="fecha" class="sr-solo">Elegir fecha</label>
+        <input id="fecha" type="date">
+        <h2 id="dia-elegido" class="dia-elegido" aria-live="polite"></h2>
       </div>
-      <div class="campo">
-        <label for="capacidad">Capacidad mínima</label>
-        <input id="capacidad" type="number" min="1" placeholder="Cualquiera">
+
+      <div class="chips" role="group" aria-label="Capacidad mínima">
+        <span>Personas:</span>
+        <button type="button" class="chip" data-capacidad="" aria-pressed="true">Todas</button>
+        <button type="button" class="chip" data-capacidad="4" aria-pressed="false">4+</button>
+        <button type="button" class="chip" data-capacidad="8" aria-pressed="false">8+</button>
+        <button type="button" class="chip" data-capacidad="12" aria-pressed="false">12+</button>
+        <button type="button" class="chip" data-capacidad="20" aria-pressed="false">20+</button>
       </div>
-      <div class="campo">
-        <button type="submit">Ver disponibilidad</button>
-      </div>
-    </form>
+    </div>
 
     <p id="mensaje" class="mensaje" role="alert" hidden></p>
 
-    <p id="titulo-fecha" class="ayuda"></p>
     <div class="referencias">
-      <span><span class="muestra" style="background: var(--libre)"></span>Libre (tocá para reservar)</span>
-      <span><span class="muestra" style="background: var(--ocupado)"></span>Ocupado</span>
-      <span><span class="muestra" style="background: var(--propio)"></span>Tu reserva</span>
+      <span><span class="muestra" style="background: var(--verde-claro)"></span>Libre</span>
+      <span><span class="muestra" style="background: var(--tinta)"></span>Ocupada</span>
+      <span><span class="muestra" style="background: var(--verde-oscuro)"></span>Tu reserva</span>
+      <span id="ayuda-seleccion">Tocá un tramo libre para empezar; tocá otro de la misma sala para elegir hasta qué hora.</span>
     </div>
 
     <div class="tabla-desplazable">

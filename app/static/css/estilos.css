@@ -1,452 +1,502 @@
-/* Estilos de todo el sitio. Colores neutros y un solo color de acento. */
+/* Estilos de todo el sitio.
+   Paleta tomada del logo de CREA: verde (acción y "libre"), tinta (texto y
+   "ocupado") y amarillo solo para marcar "ahora" en la grilla.
+   Una sola familia tipográfica: Barlow (si no carga, se usa la del sistema). */
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap");
 
 :root {
-  --fondo: #f4f5f7;
+  --verde: #17a35c;
+  --verde-oscuro: #0f7d45;
+  --verde-claro: #e6f5ec;
+  --verde-borde: #b6e0c6;
+  --tinta: #1b2420;
+  --tinta-suave: #5b6862;
+  --papel: #f5f7f4;
   --superficie: #ffffff;
-  --borde: #d5d9de;
-  --texto: #1f2933;
-  --texto-suave: #5f6b7a;
-  --acento: #2f5d8a;
-  --acento-oscuro: #244a6e;
-  --libre: #eef6ee;
-  --libre-borde: #b9d8b9;
-  --ocupado: #e4e7eb;
-  --propio: #dbe7f3;
-  --error-fondo: #fdecea;
-  --error-texto: #8a1f17;
-  --exito-fondo: #e8f5e9;
-  --exito-texto: #1e5b24;
+  --linea: #dce3de;
+  --amarillo: #f7d117;
+  --rojo: #c0392b;
+  --rojo-claro: #fbeae8;
+  --gris-claro: #eef1ef;
+
+  --radio: 8px;
+  --sombra: 0 1px 2px rgba(27, 36, 32, 0.08);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--fondo);
-  color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
 
-h1 {
-  font-size: 1.5rem;
-  margin: 0 0 1rem;
-}
+h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.75rem; }
+a { color: var(--verde-oscuro); }
 
-h2 {
-  font-size: 1.2rem;
-  margin: 1.5rem 0 0.75rem;
-}
+:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 
-a {
-  color: var(--acento);
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
 
 
-/* ---------- Encabezado y menú ---------- */
+/* ---------- Encabezado ---------- */
 
 .encabezado {
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-  padding: 0.75rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
+  gap: 1.5rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--superficie);
+  border-bottom: 3px solid var(--verde);
 }
 
 .marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-weight: 700;
-  color: var(--acento);
+  font-size: 1.15rem;
+  color: var(--tinta);
+  text-decoration: none;
+  white-space: nowrap;
 }
+.marca img { height: 34px; width: auto; }
 
 #menu {
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem;
 }
 
-#menu a {
+#menu > a,
+.desplegable > summary {
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radio);
+  color: var(--tinta);
   text-decoration: none;
-  color: var(--texto);
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  cursor: pointer;
+}
+#menu > a:hover,
+.desplegable > summary:hover { background: var(--gris-claro); }
+#menu > a[aria-current="page"] { color: var(--verde-oscuro); box-shadow: inset 0 -3px 0 var(--verde); border-radius: 0; }
+
+.menu-derecha { margin-left: auto; }
+
+/* Menú desplegable hecho con <details>: no necesita JavaScript. */
+.desplegable { position: relative; }
+.desplegable > summary { list-style: none; display: flex; align-items: center; gap: 0.35rem; }
+.desplegable > summary::-webkit-details-marker { display: none; }
+.desplegable > summary::after { content: "▾"; font-size: 0.8em; color: var(--tinta-suave); }
+.desplegable[open] > summary { background: var(--gris-claro); }
+
+.desplegable-lista {
+  position: absolute;
+  right: 0;
+  min-width: 210px;
+  margin-top: 0.35rem;
+  padding: 0.35rem;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: 0 8px 24px rgba(27, 36, 32, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.desplegable-lista a,
+.desplegable-lista button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.desplegable-lista a:hover,
+.desplegable-lista button:hover { background: var(--gris-claro); }
+.desplegable-lista a[aria-current="page"] { color: var(--verde-oscuro); font-weight: 600; }
+.desplegable-lista hr { border: 0; border-top: 1px solid var(--linea); margin: 0.3rem 0; width: 100%; }
+
+.usuario-rol { display: block; font-size: 0.8rem; color: var(--tinta-suave); font-weight: 400; }
+
+/* Número de cuentas pendientes junto a "Usuarios". */
+.insignia {
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--amarillo);
+  color: var(--tinta);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
 }
 
-#menu a:hover,
-#menu a[aria-current="page"] {
-  border-bottom-color: var(--acento);
-}
-
-.menu-usuario {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
-}
+/* Botón de menú (solo en celular). */
+.boton-menu { display: none; }
 
 
-/* ---------- Contenido ---------- */
+/* ---------- Contenido y pie ---------- */
 
 main {
+  flex: 1;
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 2rem 1.5rem 3rem;
 }
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--tinta-suave);
+  font-size: 0.85rem;
+}
+.pie img { height: 34px; width: auto; }
+
+
+/* ---------- Cajas y formularios ---------- */
 
 .caja {
   background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
   padding: 1.25rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--sombra);
 }
+.caja-angosta { max-width: 420px; margin: 2rem auto; }
+.caja-angosta .logo-ingreso { display: block; height: 64px; margin: 0 auto 1rem; }
 
-/* Pantallas angostas: login, registro, cambio de contraseña. */
-.caja-angosta {
-  max-width: 420px;
-  margin: 2rem auto;
-}
+.ayuda { color: var(--tinta-suave); font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
 
-.ayuda {
-  color: var(--texto-suave);
-  font-size: 0.9rem;
-}
+label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
 
-
-/* ---------- Formularios ---------- */
-
-label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.campo {
-  margin-bottom: 1rem;
-}
+.campo { margin-bottom: 1rem; }
 
 input,
 select,
 textarea {
   width: 100%;
-  padding: 0.5rem;
-  font: inherit;
-  border: 1px solid var(--borde);
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--linea);
   border-radius: 6px;
   background: var(--superficie);
-  color: var(--texto);
+  color: var(--tinta);
+  font: inherit;
 }
-
 input:focus,
 select:focus,
-textarea:focus,
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--acento);
-  outline-offset: 1px;
-}
+textarea:focus { border-color: var(--verde); outline: 2px solid var(--verde-borde); outline-offset: 0; }
 
-/* Campos en fila (filtros y formularios de admin). En celular quedan apilados. */
-.fila-campos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  align-items: flex-end;
-}
+.fila-campos { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+.fila-campos .campo { flex: 1 1 180px; }
 
-.fila-campos .campo {
-  flex: 1 1 160px;
-}
+.casilla { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
+.casilla input { width: auto; }
 
-.casilla {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: normal;
-}
+.buscador { max-width: 320px; }
 
-.casilla input {
-  width: auto;
-}
+
+/* ---------- Botones ---------- */
 
 button {
-  font: inherit;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--acento);
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--verde);
   border-radius: 6px;
-  background: var(--acento);
-  color: #ffffff;
+  background: var(--verde);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
+button:hover { background: var(--verde-oscuro); border-color: var(--verde-oscuro); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-button:hover {
-  background: var(--acento-oscuro);
+.boton-secundario { background: var(--superficie); color: var(--tinta); border-color: var(--linea); }
+.boton-secundario:hover { background: var(--gris-claro); border-color: var(--linea); }
+
+.boton-peligro { background: var(--superficie); color: var(--rojo); border-color: var(--rojo); }
+.boton-peligro:hover { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+
+.boton-chico { padding: 0.3rem 0.65rem; font-size: 0.9rem; }
+
+.botones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+
+
+/* ---------- Mensajes y avisos ---------- */
+
+.mensaje { padding: 0.75rem 1rem; border-radius: var(--radio); margin: 0 0 1rem; }
+.mensaje-error { background: var(--rojo-claro); color: var(--rojo); border: 1px solid #f0c4bf; }
+.mensaje-exito { background: var(--verde-claro); color: var(--verde-oscuro); border: 1px solid var(--verde-borde); }
+
+/* Aviso flotante que aparece arriba a la derecha y se va solo. */
+.aviso {
+  position: fixed;
+  top: 4.75rem;
+  right: 1.25rem;
+  z-index: 30;
+  max-width: 360px;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radio);
+  background: var(--tinta);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(27, 36, 32, 0.25);
+  border-left: 5px solid var(--verde);
+  animation: aparecer 0.2s ease-out;
 }
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.boton-secundario {
-  background: var(--superficie);
-  color: var(--acento);
-}
-
-.boton-secundario:hover {
-  background: var(--fondo);
-}
-
-.boton-peligro {
-  background: var(--superficie);
-  color: var(--error-texto);
-  border-color: var(--error-texto);
-}
-
-.boton-peligro:hover {
-  background: var(--error-fondo);
-}
-
-.botones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.boton-chico {
-  padding: 0.25rem 0.6rem;
-  font-size: 0.9rem;
-}
-
-
-/* ---------- Mensajes ---------- */
-
-.mensaje {
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  margin: 0 0 1rem;
-}
-
-.mensaje-error {
-  background: var(--error-fondo);
-  color: var(--error-texto);
-}
-
-.mensaje-exito {
-  background: var(--exito-fondo);
-  color: var(--exito-texto);
-}
+.aviso-error { border-left-color: var(--rojo); }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 .password-temporal {
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 1.1rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.3rem;
   font-weight: 700;
+  padding: 0.6rem 0.8rem;
+  background: var(--gris-claro);
+  border-radius: 6px;
+  user-select: all;
 }
+
+.cargando,
+.vacio { color: var(--tinta-suave); text-align: center; padding: 2rem 1rem; }
 
 
 /* ---------- Tablas ---------- */
 
-/* El contenedor permite desplazar la tabla de costado en pantallas chicas. */
 .tabla-desplazable {
   overflow-x: auto;
   background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: 8px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
+table { width: 100%; border-collapse: collapse; }
 th,
-td {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--borde);
-  text-align: left;
-  vertical-align: top;
-}
+td { padding: 0.65rem 0.8rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--linea); }
+th { font-weight: 600; color: var(--tinta-suave); font-size: 0.9rem; background: var(--papel); }
+tbody tr:last-child td,
+tbody tr:last-child th { border-bottom: 0; }
+td select { min-width: 140px; }
+.tabla-vacia { color: var(--tinta-suave); text-align: center; padding: 2rem; }
 
-th {
-  background: var(--fondo);
-  font-size: 0.9rem;
+.texto-suave { color: var(--tinta-suave); font-size: 0.9rem; }
+.estado-cancelada { color: var(--tinta-suave); }
+
+/* Estado activo / inactivo / pendiente como etiqueta de color. */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
   white-space: nowrap;
 }
+.estado::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.estado-activo { background: var(--verde-claro); color: var(--verde-oscuro); }
+.estado-inactivo { background: var(--gris-claro); color: var(--tinta-suave); }
+.estado-pendiente { background: #fdf6d3; color: #7a6200; }
+.estado-cancelada-etiqueta { background: var(--rojo-claro); color: var(--rojo); }
+.etiqueta-inactiva { color: var(--tinta-suave); }
 
-td select {
-  min-width: 130px;
-}
-
-.tabla-vacia {
-  text-align: center;
-  color: var(--texto-suave);
-  padding: 1.5rem;
-}
-
-.estado-cancelada {
-  color: var(--texto-suave);
-}
-
-.etiqueta-inactiva {
-  color: var(--error-texto);
-  font-size: 0.85rem;
-}
+.acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 
 /* ---------- Grilla de disponibilidad ---------- */
 
-.grilla {
-  table-layout: fixed;
-  /* Ancho mínimo: obliga a desplazar de costado en celulares. */
-  min-width: 1100px;
-}
-
-.grilla th,
-.grilla td {
-  border: 1px solid var(--borde);
-  padding: 0.25rem;
-  text-align: center;
-  vertical-align: middle;
-  font-size: 0.85rem;
-}
-
-.grilla .columna-sala {
-  width: 170px;
-  text-align: left;
-  padding: 0.5rem;
-  background: var(--superficie);
-  /* La columna de la sala queda fija al desplazar de costado. */
-  position: sticky;
-  left: 0;
-  z-index: 1;
-}
-
-.grilla thead .columna-sala {
-  background: var(--fondo);
-}
-
-.sala-detalle {
-  display: block;
-  font-weight: normal;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-}
-
-.tramo-libre button {
-  width: 100%;
-  height: 2.5rem;
-  padding: 0;
-  background: var(--libre);
-  border: 1px solid var(--libre-borde);
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-}
-
-.tramo-libre button:hover {
-  background: #d7ecd7;
-}
-
-.grilla .tramo-pasado {
-  background: var(--fondo);
-}
-
-.grilla .tramo-ocupado {
-  background: var(--ocupado);
-  text-align: left;
-  overflow: hidden;
-}
-
-.grilla .tramo-propio {
-  background: var(--propio);
-  border-left: 4px solid var(--acento);
-}
-
-.reserva-titulo {
-  display: block;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.reserva-responsable {
-  display: block;
-  color: var(--texto-suave);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.referencias {
+.barra-grilla {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  font-size: 0.9rem;
-  margin: 0.75rem 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-.muestra {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  vertical-align: middle;
-  margin-right: 0.35rem;
-  border: 1px solid var(--borde);
+.navegacion-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.navegacion-dia button { padding: 0.45rem 0.75rem; }
+.navegacion-dia input[type="date"] { width: auto; }
+.dia-elegido { font-size: 1.35rem; font-weight: 700; margin: 0; min-width: 14ch; text-transform: none; }
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.chips span { color: var(--tinta-suave); font-size: 0.9rem; margin-right: 0.25rem; }
+.chip {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--tinta);
+  border: 1px solid var(--linea);
+  font-weight: 500;
 }
+.chip:hover { background: var(--gris-claro); border-color: var(--linea); }
+.chip[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+
+.referencias { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--tinta-suave); }
+.muestra { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -3px; border: 1px solid var(--linea); }
+
+.grilla { table-layout: fixed; min-width: 960px; }
+.grilla th,
+.grilla td { padding: 0; height: 3.25rem; border-right: 1px solid var(--linea); text-align: center; }
+.grilla thead th { height: auto; padding: 0.5rem 0; font-size: 0.8rem; position: relative; }
+
+.grilla .columna-sala {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 190px;
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 1px 0 0 var(--linea);
+}
+.grilla thead .columna-sala { background: var(--papel); color: var(--tinta-suave); }
+.sala-detalle { display: block; font-size: 0.8rem; font-weight: 400; color: var(--tinta-suave); }
+
+/* Tramo libre: botón verde claro que ocupa toda la celda. */
+.tramo-libre button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--verde-claro);
+  color: transparent;
+}
+.tramo-libre button:hover,
+.tramo-libre button:focus-visible { background: var(--verde); color: #fff; }
+/* Tramo marcado como inicio de una selección de varios tramos. */
+.tramo-libre button.seleccionado { background: var(--verde); color: #fff; }
+
+.grilla .tramo-pasado { background: repeating-linear-gradient(135deg, var(--papel), var(--papel) 6px, var(--gris-claro) 6px, var(--gris-claro) 12px); }
+
+.grilla .tramo-ocupado {
+  padding: 0.3rem 0.5rem;
+  background: var(--tinta);
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 0;
+}
+.grilla .tramo-propio { background: var(--verde-oscuro); }
+.reserva-titulo { display: block; font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reserva-responsable { display: block; font-size: 0.75rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Columna de la hora actual: línea amarilla en el encabezado. */
+.grilla thead th.ahora { color: var(--tinta); }
+.grilla thead th.ahora::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--amarillo);
+}
+.grilla td.ahora { box-shadow: inset 3px 0 0 var(--amarillo); }
 
 
-/* ---------- Ventana del formulario de reserva y de cancelación ---------- */
+/* ---------- Mis reservas (tarjetas) ---------- */
+
+.lista-reservas { display: grid; gap: 0.75rem; }
+.tarjeta-reserva {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--verde);
+  border-radius: var(--radio);
+}
+.tarjeta-reserva.cancelada { border-left-color: var(--linea); opacity: 0.75; }
+.tarjeta-reserva.pasada { border-left-color: var(--tinta-suave); }
+.tarjeta-cuando { font-weight: 700; }
+.tarjeta-cuando span { display: block; font-weight: 400; color: var(--tinta-suave); font-size: 0.9rem; }
+.tarjeta-titulo { font-weight: 600; font-size: 1.05rem; }
+.titulo-seccion { margin: 1.75rem 0 0.75rem; font-size: 1.1rem; color: var(--tinta-suave); }
+
+
+/* ---------- Ventanas (dialog) ---------- */
 
 dialog {
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  padding: 1.25rem;
-  width: min(480px, calc(100% - 2rem));
-  color: var(--texto);
+  width: min(520px, calc(100% - 2rem));
+  border: 0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 50px rgba(27, 36, 32, 0.3);
+  color: var(--tinta);
 }
-
-dialog::backdrop {
-  background: rgba(31, 41, 51, 0.45);
-}
-
-dialog h2 {
-  margin-top: 0;
-}
+dialog::backdrop { background: rgba(27, 36, 32, 0.45); }
+dialog h2 { margin-top: 0; }
 
 
 /* ---------- Celular ---------- */
 
-@media (max-width: 600px) {
-  main {
-    padding: 1rem 0.75rem 2rem;
+@media (max-width: 760px) {
+  .encabezado { flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 1rem; }
+  .marca span { font-size: 1rem; }
+  .boton-menu {
+    display: block;
+    margin-left: auto;
+    padding: 0.4rem 0.7rem;
+    background: var(--superficie);
+    color: var(--tinta);
+    border-color: var(--linea);
+    font-size: 1.1rem;
   }
+  #menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.5rem; }
+  #menu.abierto { display: flex; }
+  #menu > a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--verde); }
+  .menu-derecha { margin-left: 0; }
+  .desplegable-lista { position: static; box-shadow: none; border: 0; padding-left: 1rem; }
 
-  .caja {
-    padding: 1rem;
-  }
+  main { padding: 1.25rem 1rem 2rem; }
+  h1 { font-size: 1.45rem; }
+  .dia-elegido { font-size: 1.15rem; min-width: 0; }
+  .aviso { left: 1rem; right: 1rem; max-width: none; }
 
-  .caja-angosta {
-    margin: 1rem auto;
-  }
+  .tarjeta-reserva { grid-template-columns: 1fr; gap: 0.4rem; }
+  .tarjeta-reserva .acciones { justify-content: flex-start; }
 
-  .encabezado {
-    padding: 0.5rem 0.75rem;
-  }
-
-  #menu {
-    gap: 0.25rem 0.75rem;
-    font-size: 0.95rem;
-  }
-
-  .grilla .columna-sala {
-    width: 120px;
-  }
-
-  .botones button {
-    flex: 1 1 auto;
-  }
+  /* Las tablas de administración se ven como fichas apiladas. */
+  .tabla-fichas thead { display: none; }
+  .tabla-fichas tr { display: block; padding: 0.75rem; border-bottom: 1px solid var(--linea); }
+  .tabla-fichas td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: 0.25rem 0; }
+  .tabla-fichas td::before { content: attr(data-titulo); font-weight: 600; color: var(--tinta-suave); }
+  .tabla-fichas .acciones { justify-content: flex-start; }
 }
+
+/* Texto solo para lectores de pantalla. */
+.sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
