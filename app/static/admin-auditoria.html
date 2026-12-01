@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditoría · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Auditoría</h1>
+    <p class="ayuda">Acciones de administración registradas por el sistema.</p>
+
+    <form id="formulario-filtros" class="caja fila-campos">
+      <div class="campo">
+        <label for="limite">Cantidad de registros</label>
+        <select id="limite">
+          <option value="50">Últimos 50</option>
+          <option value="100" selected>Últimos 100</option>
+          <option value="500">Últimos 500</option>
+        </select>
+      </div>
+      <div class="campo">
+        <button type="submit">Actualizar</button>
+      </div>
+    </form>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <div class="tabla-desplazable">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Entidad</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-auditoria"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin-auditoria.js"></script>
+</body>
+</html>

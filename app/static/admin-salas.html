@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salas · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Salas</h1>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <form id="formulario-sala" class="caja">
+      <h2 id="titulo-formulario">Nueva sala</h2>
+      <!-- Si tiene un id, el formulario está editando esa sala; si está vacío, crea una nueva. -->
+      <input id="sala-id" type="hidden">
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="sala-nombre">Nombre</label>
+          <input id="sala-nombre" type="text" maxlength="100" required>
+        </div>
+        <div class="campo">
+          <label for="sala-capacidad">Capacidad (personas)</label>
+          <input id="sala-capacidad" type="number" min="1" required>
+        </div>
+        <div class="campo">
+          <label for="sala-ubicacion">Ubicación</label>
+          <input id="sala-ubicacion" type="text" maxlength="100" placeholder="Ej.: 3.er piso">
+        </div>
+      </div>
+      <div class="campo">
+        <label for="sala-equipamiento">Equipamiento</label>
+        <input id="sala-equipamiento" type="text" maxlength="300" placeholder="Ej.: TV, cámara, pizarra">
+      </div>
+      <div class="botones">
+        <button type="submit" id="boton-guardar">Agregar sala</button>
+        <button type="button" id="boton-cancelar-edicion" class="boton-secundario" hidden>Cancelar edición</button>
+      </div>
+    </form>
+
+    <div class="tabla-desplazable">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Capacidad</th>
+            <th>Ubicación</th>
+            <th>Equipamiento</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-salas"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin-salas.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Usuarios</h1>
+    <p class="ayuda">Las cuentas nuevas quedan inactivas hasta que las actives. Antes de
+      activar una, verificá que el email pertenezca a esa persona.</p>
+
+    <form id="formulario-filtros" class="caja fila-campos">
+      <div class="campo">
+        <label for="filtro-estado">Estado</label>
+        <select id="filtro-estado">
+          <option value="">Todos</option>
+          <option value="false">Inactivos (pendientes)</option>
+          <option value="true">Activos</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-area">Área</label>
+        <select id="filtro-area">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-texto">Buscar</label>
+        <input id="filtro-texto" type="search" placeholder="Nombre, apellido o email">
+      </div>
+      <div class="campo">
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <div id="aviso-password" class="caja" role="status" hidden>
+      <p>Contraseña temporal de <strong id="aviso-password-usuario"></strong>:
+        <span id="aviso-password-valor" class="password-temporal"></span></p>
+      <p class="ayuda">Anotala y pasásela a la persona: no se vuelve a mostrar.
+        Al ingresar, el sistema le va a pedir que la cambie.</p>
+      <button type="button" id="boton-cerrar-aviso" class="boton-secundario">Ya la anoté</button>
+    </div>
+
+    <div class="tabla-desplazable">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Área</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-usuarios"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin-usuarios.js"></script>
+</body>
+</html>

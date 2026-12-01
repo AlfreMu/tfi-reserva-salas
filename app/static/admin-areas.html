@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Áreas · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Áreas</h1>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <form id="formulario-area" class="caja">
+      <h2 id="titulo-formulario">Nueva área</h2>
+      <!-- Si tiene un id, el formulario está editando esa área; si está vacío, crea una nueva. -->
+      <input id="area-id" type="hidden">
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="area-nombre">Nombre</label>
+          <input id="area-nombre" type="text" maxlength="100" required>
+        </div>
+        <div class="campo">
+          <div class="botones">
+            <button type="submit" id="boton-guardar">Agregar área</button>
+            <button type="button" id="boton-cancelar-edicion" class="boton-secundario" hidden>Cancelar edición</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="tabla-desplazable">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-areas"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin-areas.js"></script>
+</body>
+</html>
