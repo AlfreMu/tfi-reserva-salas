@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from app import config
 from app.datos.db import conectar
 from app.seguridad import hashear_password
+from app.servicios.auth import intentos_fallidos
 
 RAIZ = Path(__file__).resolve().parent.parent
 TEST_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://reservas:reservas@localhost:5432/reservas_test")
@@ -44,6 +45,9 @@ def base_limpia():
         c.execute("CREATE SCHEMA public")
         c.execute((RAIZ / "db" / "schema.sql").read_text(encoding="utf-8"))
         c.execute((RAIZ / "db" / "seed.sql").read_text(encoding="utf-8"))
+    # El contador de intentos de login vive en memoria: se vacía para que
+    # un test no herede los intentos fallidos de otro.
+    intentos_fallidos.clear()
     yield
 
 
