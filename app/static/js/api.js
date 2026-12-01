@@ -204,9 +204,16 @@ function decorarPagina() {
   icono.href = "img/crea.png";
   document.head.appendChild(icono);
 
+  // El logo y el nombre llevan a la pantalla principal (la grilla), como en
+  // la mayoría de los sitios. Sin sesión, la grilla redirige al ingreso.
   const marca = document.querySelector(".marca");
   if (marca) {
-    marca.innerHTML = '<img src="img/crea.png" alt="CREA"><span>Reserva de Salas</span>';
+    const enlace = document.createElement("a");
+    enlace.className = "marca";
+    enlace.href = "grilla.html";
+    enlace.title = "Ir a Reservar una sala";
+    enlace.innerHTML = '<img src="img/crea.png" alt="CREA"><span>Reserva de Salas</span>';
+    marca.replaceWith(enlace);
   }
 
   // Botón ☰ para abrir el menú en pantallas chicas.
