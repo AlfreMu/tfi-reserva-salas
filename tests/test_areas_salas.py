@@ -146,7 +146,7 @@ def test_desactivar_sala_cancela_sus_reservas_futuras(client, admin_logueado, co
     assert cancelada["cancelada_por"] == admin_logueado["id"]
     intacta = conn.execute("SELECT estado FROM reserva WHERE id = %s", (otra_sala["id"],)).fetchone()
     assert intacta["estado"] == "confirmada"
-    assert "reservas canceladas=1" in ultima_auditoria(conn)["detalle"]
+    assert "reservas futuras canceladas: 1" in ultima_auditoria(conn)["detalle"]
 
 
 def test_sala_inactiva_solo_la_ve_el_admin_con_todas(client, admin_logueado):

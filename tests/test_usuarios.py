@@ -189,7 +189,7 @@ def test_cambiar_rol_invalida_la_sesion(client, admin_logueado, conn):
 
     auditoria = conn.execute("SELECT * FROM auditoria").fetchone()
     assert auditoria["accion"] == "cambiar_rol"
-    assert auditoria["detalle"] == "usuario -> admin"
+    assert auditoria["detalle"] == "Usuario → Administrador"
 
 
 def test_cambiar_area_conserva_el_area_de_las_reservas(client, admin_logueado, conn):
@@ -274,7 +274,7 @@ def test_auditoria_lista_las_acciones(client, admin_logueado):
     assert filas[0]["usuario"] == "Nombre Apellido"
     assert filas[0]["entidad"] == "usuario"
     assert filas[0]["entidad_id"] == u["id"]
-    assert set(filas[0].keys()) == {"id", "usuario", "accion", "entidad", "entidad_id", "detalle", "creado_en"}
+    assert set(filas[0].keys()) == {"id", "usuario", "accion", "entidad", "entidad_id", "detalle", "objeto", "creado_en"}
     # Fecha en hora de Argentina.
     assert filas[0]["creado_en"].endswith("-03:00")
 

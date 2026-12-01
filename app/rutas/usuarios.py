@@ -31,6 +31,7 @@ class Auditoria(BaseModel):
     entidad: str
     entidad_id: int
     detalle: str | None
+    objeto: str | None
     creado_en: str
 
 

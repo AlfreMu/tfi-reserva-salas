@@ -37,7 +37,8 @@ def crear_sala(conn: psycopg.Connection, admin: dict, datos: dict) -> dict:
     except psycopg.errors.UniqueViolation:
         # El índice uq_sala_nombre compara en minúsculas.
         raise HTTPException(status.HTTP_409_CONFLICT, NOMBRE_REPETIDO)
-    auditoria.registrar(conn, admin["id"], "crear_sala", "sala", sala["id"], f"nombre={datos['nombre']}")
+    auditoria.registrar(conn, admin["id"], "crear_sala", "sala", sala["id"],
+                        f"Capacidad: {datos['capacidad']} personas")
     return sala
 
 
@@ -85,9 +86,31 @@ def modificar_sala(conn: psycopg.Connection, admin: dict, sala_id: int, cambios:
     except psycopg.errors.UniqueViolation:
         raise HTTPException(status.HTTP_409_CONFLICT, NOMBRE_REPETIDO)
 
-    detalle = ", ".join(f"{campo}={valor}" for campo, valor in cambios.items())
+    detalle = auditoria.describir_cambios(sala, cambios, ETIQUETAS)
     if sala["activa"] and not nueva["activa"]:
         canceladas = cancelar_reservas_futuras(conn, sala_id, admin["id"])
-        detalle += f", reservas canceladas={canceladas}"
-    auditoria.registrar(conn, admin["id"], "modificar_sala", "sala", sala_id, detalle[:255])
+        detalle += f"; reservas futuras canceladas: {canceladas}"
+    if detalle:
+        auditoria.registrar(conn, admin["id"], "modificar_sala", "sala", sala_id, detalle)
     return sala_modificada
+
+
+def eliminar_sala(conn: psycopg.Connection, admin: dict, sala_id: int) -> None:
+    """Solo se elimina una sala que nunca se reservó (por ejemplo, cargada
+    por error). Si tiene reservas, se conserva por trazabilidad: el
+    historial nunca se pierde. En ese caso hay que desactivarla."""
+    sala = buscar_sala(conn, sala_id)
+    usada = conn.execute("SELECT 1 FROM reserva WHERE sala_id = %s LIMIT 1", (sala_id,)).fetchone()
+    if usada:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "La sala tiene reservas registradas y no se puede eliminar, para no perder el historial. "
+            "Podés desactivarla: deja de aparecer en la grilla.",
+        )
+    conn.execute("DELETE FROM sala WHERE id = %s", (sala_id,))
+    # El nombre se guarda en el detalle porque la sala ya no va a existir.
+    auditoria.registrar(conn, admin["id"], "eliminar_sala", "sala", sala_id, f"Sala «{sala['nombre']}»")
+
+
+ETIQUETAS = {"nombre": "Nombre", "capacidad": "Capacidad", "ubicacion": "Ubicación",
+             "equipamiento": "Equipamiento", "activa": "Activa"}

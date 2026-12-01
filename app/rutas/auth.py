@@ -28,6 +28,8 @@ class Usuario(BaseModel):
     area_id: int
     area: str
     debe_cambiar_password: bool
+    # Solo lo calcula el listado de usuarios del admin (cuenta nunca activada).
+    pendiente: bool = False
 
 
 class Area(BaseModel):

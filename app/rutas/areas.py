@@ -40,3 +40,10 @@ def modificar(area_id: int, datos: AreaCambios, admin: dict = Depends(requiere_a
               conn: psycopg.Connection = Depends(obtener_conexion)):
     # exclude_none: solo se cambian los campos que llegaron con valor.
     return areas.modificar_area(conn, admin, area_id, datos.model_dump(exclude_none=True))
+
+
+@router.delete("/{area_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar(area_id: int, admin: dict = Depends(requiere_admin),
+             conn: psycopg.Connection = Depends(obtener_conexion)):
+    # Solo si el área no tiene usuarios ni reservas; si no, 409 (ver servicio).
+    areas.eliminar_area(conn, admin, area_id)

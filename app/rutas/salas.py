@@ -46,3 +46,10 @@ def modificar(sala_id: int, datos: SalaCambios, admin: dict = Depends(requiere_a
               conn: psycopg.Connection = Depends(obtener_conexion)):
     # exclude_none: solo se cambian los campos que llegaron con valor.
     return salas.modificar_sala(conn, admin, sala_id, datos.model_dump(exclude_none=True))
+
+
+@router.delete("/{sala_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar(sala_id: int, admin: dict = Depends(requiere_admin),
+             conn: psycopg.Connection = Depends(obtener_conexion)):
+    # Solo si la sala nunca se reservó; si no, 409 (ver servicio).
+    salas.eliminar_sala(conn, admin, sala_id)
