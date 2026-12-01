@@ -1,0 +1,452 @@
+/* Estilos de todo el sitio. Colores neutros y un solo color de acento. */
+
+:root {
+  --fondo: #f4f5f7;
+  --superficie: #ffffff;
+  --borde: #d5d9de;
+  --texto: #1f2933;
+  --texto-suave: #5f6b7a;
+  --acento: #2f5d8a;
+  --acento-oscuro: #244a6e;
+  --libre: #eef6ee;
+  --libre-borde: #b9d8b9;
+  --ocupado: #e4e7eb;
+  --propio: #dbe7f3;
+  --error-fondo: #fdecea;
+  --error-texto: #8a1f17;
+  --exito-fondo: #e8f5e9;
+  --exito-texto: #1e5b24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+a {
+  color: var(--acento);
+}
+
+
+/* ---------- Encabezado y menú ---------- */
+
+.encabezado {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.marca {
+  font-weight: 700;
+  color: var(--acento);
+}
+
+#menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+#menu a {
+  text-decoration: none;
+  color: var(--texto);
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+#menu a:hover,
+#menu a[aria-current="page"] {
+  border-bottom-color: var(--acento);
+}
+
+.menu-usuario {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+
+/* ---------- Contenido ---------- */
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.caja {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Pantallas angostas: login, registro, cambio de contraseña. */
+.caja-angosta {
+  max-width: 420px;
+  margin: 2rem auto;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+
+/* ---------- Formularios ---------- */
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.campo {
+  margin-bottom: 1rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+/* Campos en fila (filtros y formularios de admin). En celular quedan apilados. */
+.fila-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: flex-end;
+}
+
+.fila-campos .campo {
+  flex: 1 1 160px;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+
+.casilla input {
+  width: auto;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  background: var(--acento);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--acento-oscuro);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.boton-secundario {
+  background: var(--superficie);
+  color: var(--acento);
+}
+
+.boton-secundario:hover {
+  background: var(--fondo);
+}
+
+.boton-peligro {
+  background: var(--superficie);
+  color: var(--error-texto);
+  border-color: var(--error-texto);
+}
+
+.boton-peligro:hover {
+  background: var(--error-fondo);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.boton-chico {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+
+/* ---------- Mensajes ---------- */
+
+.mensaje {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin: 0 0 1rem;
+}
+
+.mensaje-error {
+  background: var(--error-fondo);
+  color: var(--error-texto);
+}
+
+.mensaje-exito {
+  background: var(--exito-fondo);
+  color: var(--exito-texto);
+}
+
+.password-temporal {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+
+/* ---------- Tablas ---------- */
+
+/* El contenedor permite desplazar la tabla de costado en pantallas chicas. */
+.tabla-desplazable {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--fondo);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+td select {
+  min-width: 130px;
+}
+
+.tabla-vacia {
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 1.5rem;
+}
+
+.estado-cancelada {
+  color: var(--texto-suave);
+}
+
+.etiqueta-inactiva {
+  color: var(--error-texto);
+  font-size: 0.85rem;
+}
+
+
+/* ---------- Grilla de disponibilidad ---------- */
+
+.grilla {
+  table-layout: fixed;
+  /* Ancho mínimo: obliga a desplazar de costado en celulares. */
+  min-width: 1100px;
+}
+
+.grilla th,
+.grilla td {
+  border: 1px solid var(--borde);
+  padding: 0.25rem;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.85rem;
+}
+
+.grilla .columna-sala {
+  width: 170px;
+  text-align: left;
+  padding: 0.5rem;
+  background: var(--superficie);
+  /* La columna de la sala queda fija al desplazar de costado. */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.grilla thead .columna-sala {
+  background: var(--fondo);
+}
+
+.sala-detalle {
+  display: block;
+  font-weight: normal;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.tramo-libre button {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0;
+  background: var(--libre);
+  border: 1px solid var(--libre-borde);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.tramo-libre button:hover {
+  background: #d7ecd7;
+}
+
+.tramo-pasado {
+  background: var(--fondo);
+}
+
+.tramo-ocupado {
+  background: var(--ocupado);
+  text-align: left;
+  overflow: hidden;
+}
+
+.tramo-propio {
+  background: var(--propio);
+  border-left: 4px solid var(--acento);
+}
+
+.reserva-titulo {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reserva-responsable {
+  display: block;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.referencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.muestra {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+  border: 1px solid var(--borde);
+}
+
+
+/* ---------- Ventana del formulario de reserva y de cancelación ---------- */
+
+dialog {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 1.25rem;
+  width: min(480px, calc(100% - 2rem));
+  color: var(--texto);
+}
+
+dialog::backdrop {
+  background: rgba(31, 41, 51, 0.45);
+}
+
+dialog h2 {
+  margin-top: 0;
+}
+
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 600px) {
+  main {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .caja {
+    padding: 1rem;
+  }
+
+  .caja-angosta {
+    margin: 1rem auto;
+  }
+
+  .encabezado {
+    padding: 0.5rem 0.75rem;
+  }
+
+  #menu {
+    gap: 0.25rem 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .grilla .columna-sala {
+    width: 120px;
+  }
+
+  .botones button {
+    flex: 1 1 auto;
+  }
+}
