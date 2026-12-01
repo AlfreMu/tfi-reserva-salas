@@ -350,17 +350,17 @@ td select {
   background: #d7ecd7;
 }
 
-.tramo-pasado {
+.grilla .tramo-pasado {
   background: var(--fondo);
 }
 
-.tramo-ocupado {
+.grilla .tramo-ocupado {
   background: var(--ocupado);
   text-align: left;
   overflow: hidden;
 }
 
-.tramo-propio {
+.grilla .tramo-propio {
   background: var(--propio);
   border-left: 4px solid var(--acento);
 }
