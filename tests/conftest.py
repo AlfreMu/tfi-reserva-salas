@@ -6,12 +6,15 @@ recrea el esquema desde db/schema.sql y db/seed.sql.
 
 Correr:  docker compose run --rm app pytest
 """
+import json
 import os
+from base64 import b64encode
 from pathlib import Path
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from itsdangerous import TimestampSigner
 
 from app import config
 from app.datos.db import conectar
@@ -80,11 +83,24 @@ def login(client: TestClient, email: str, password: str = PASSWORD):
     return client.post("/api/auth/login", json={"email": email, "password": password})
 
 
+def abrir_sesion(client: TestClient, usuario: dict) -> None:
+    """Deja a `client` con la sesión de `usuario` sin pasar por el login.
+
+    Arma la cookie `sesion` igual que SessionMiddleware de Starlette: los datos
+    de la sesión en JSON, codificados en base64 y firmados con SECRET_KEY.
+    Sirve para probar los demás módulos sin depender de /api/auth/login, y
+    para cambiar de usuario dentro de un mismo test."""
+    datos = {"uid": usuario["id"], "v": usuario["sesion_version"]}
+    firmado = TimestampSigner(config.SECRET_KEY).sign(b64encode(json.dumps(datos).encode()))
+    client.cookies.clear()  # borra la sesión anterior, si había
+    client.cookies.set("sesion", firmado.decode())
+
+
 @pytest.fixture
 def usuario_logueado(client):
     """Cliente con sesión de un usuario común activo."""
     u = crear_usuario("ana@crea.org.ar")
-    assert login(client, "ana@crea.org.ar").status_code == 200
+    abrir_sesion(client, u)
     return u
 
 
@@ -92,5 +108,5 @@ def usuario_logueado(client):
 def admin_logueado(client):
     """Cliente con sesión de un administrador."""
     u = crear_usuario("admin@crea.org.ar", rol="admin")
-    assert login(client, "admin@crea.org.ar").status_code == 200
+    abrir_sesion(client, u)
     return u
