@@ -1,0 +1,57 @@
+// Arquitectura: monolito en capas. Se genera con Graphviz (motor dot),
+// con el mismo estilo que el DER.
+digraph arquitectura {
+    graph [rankdir=TB, nodesep=0.5, ranksep=0.45, pad=0.2, fontname="Arial", fontsize=12];
+    node  [shape=plaintext, fontname="Arial", fontsize=11];
+    edge  [color="#444444", fontname="Arial", fontsize=10, arrowsize=0.9];
+
+    navegador [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+        <tr><td bgcolor="#d9d9d9"><b>Navegador</b></td></tr>
+        <tr><td>Computadora o celular</td></tr>
+      </table>>];
+
+    subgraph cluster_app {
+        label=<<b>Aplicación (FastAPI): un solo despliegue</b>>;
+        style=dashed; color="#666666"; margin=16; labelloc=b;
+
+        frontend [label=<
+          <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+            <tr><td bgcolor="#d9d9d9"><b>Frontend</b></td></tr>
+            <tr><td>HTML, CSS y JavaScript estáticos<br/>Pantallas: login, grilla, reservas y administración</td></tr>
+          </table>>];
+
+        subgraph cluster_api {
+            label=<<b>API REST</b>>;
+            style=solid; color="#999999"; margin=12; labelloc=t;
+
+            rutas [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Rutas</b></td></tr>
+                <tr><td>Reciben el pedido HTTP y validan el formato de los datos</td></tr>
+              </table>>];
+            servicios [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Servicios</b></td></tr>
+                <tr><td>Reglas de negocio: horario, capacidad y permisos</td></tr>
+              </table>>];
+            datos [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Acceso a datos</b></td></tr>
+                <tr><td>Consultas SQL parametrizadas</td></tr>
+              </table>>];
+        }
+    }
+
+    db [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+        <tr><td bgcolor="#d9d9d9"><b>PostgreSQL 16</b></td></tr>
+        <tr><td>Tablas, claves y restricciones<br/>No superposición de reservas (EXCLUDE)</td></tr>
+      </table>>];
+
+    navegador -> frontend [label="  HTTPS: páginas"];
+    navegador -> rutas    [label="  HTTPS: JSON"];
+    rutas -> servicios;
+    servicios -> datos;
+    datos -> db           [label="  SQL"];
+}
