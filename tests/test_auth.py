@@ -182,7 +182,10 @@ def test_yo_devuelve_el_usuario_logueado(client, usuario_logueado):
     assert "debe_cambiar_password" in r.json()
 
 
-def test_logout_cierra_la_sesion(client, usuario_logueado):
+def test_logout_cierra_la_sesion(client):
+    # Usa el login real: la cookie la pone el servidor y el logout la borra.
+    crear_usuario("ana@crea.org.ar")
+    assert login(client, "ana@crea.org.ar").status_code == 200
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/auth/yo").status_code == 401
 
