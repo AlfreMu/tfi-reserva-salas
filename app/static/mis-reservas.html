@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis reservas · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Mis reservas</h1>
+
+    <p>
+      <label class="casilla" for="incluir-pasadas">
+        <input id="incluir-pasadas" type="checkbox">
+        Mostrar también las reservas pasadas
+      </label>
+    </p>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <div class="tabla-desplazable">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Sala</th>
+            <th>Título</th>
+            <th>Participantes</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-reservas"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Ventana para escribir el motivo de la cancelación -->
+  <dialog id="ventana-cancelar" aria-labelledby="titulo-cancelar">
+    <h2 id="titulo-cancelar">Cancelar reserva</h2>
+    <p id="detalle-cancelar"></p>
+    <p id="mensaje-cancelar" class="mensaje mensaje-error" role="alert" hidden></p>
+    <form id="formulario-cancelar">
+      <div class="campo">
+        <label for="motivo">Motivo de la cancelación</label>
+        <textarea id="motivo" rows="3" maxlength="300" required></textarea>
+      </div>
+      <div class="botones">
+        <button type="submit" class="boton-peligro">Cancelar la reserva</button>
+        <button type="button" id="boton-cerrar-cancelar" class="boton-secundario">Volver</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/mis-reservas.js"></script>
+</body>
+</html>

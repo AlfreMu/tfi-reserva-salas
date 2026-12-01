@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservar una sala · Reserva de Salas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <span class="marca">Reserva de Salas</span>
+    <nav id="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main>
+    <h1>Reservar una sala</h1>
+
+    <form id="formulario-filtros" class="caja fila-campos">
+      <div class="campo">
+        <label for="fecha">Fecha</label>
+        <input id="fecha" type="date" required>
+      </div>
+      <div class="campo">
+        <label for="capacidad">Capacidad mínima</label>
+        <input id="capacidad" type="number" min="1" placeholder="Cualquiera">
+      </div>
+      <div class="campo">
+        <button type="submit">Ver disponibilidad</button>
+      </div>
+    </form>
+
+    <p id="mensaje" class="mensaje" role="alert" hidden></p>
+
+    <p id="titulo-fecha" class="ayuda"></p>
+    <div class="referencias">
+      <span><span class="muestra" style="background: var(--libre)"></span>Libre (tocá para reservar)</span>
+      <span><span class="muestra" style="background: var(--ocupado)"></span>Ocupado</span>
+      <span><span class="muestra" style="background: var(--propio)"></span>Tu reserva</span>
+    </div>
+
+    <div class="tabla-desplazable">
+      <table id="grilla" class="grilla">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Ventana con el formulario para reservar -->
+  <dialog id="ventana-reserva" aria-labelledby="titulo-reserva">
+    <h2 id="titulo-reserva">Nueva reserva</h2>
+    <p id="mensaje-reserva" class="mensaje mensaje-error" role="alert" hidden></p>
+
+    <form id="formulario-reserva">
+      <div class="campo">
+        <label for="reserva-sala">Sala</label>
+        <select id="reserva-sala" required></select>
+      </div>
+      <div class="campo">
+        <label for="reserva-fecha">Fecha</label>
+        <input id="reserva-fecha" type="date" required>
+      </div>
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="reserva-inicio">Desde</label>
+          <select id="reserva-inicio" required></select>
+        </div>
+        <div class="campo">
+          <label for="reserva-fin">Hasta</label>
+          <select id="reserva-fin" required></select>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="reserva-titulo">Título de la reunión</label>
+        <input id="reserva-titulo" type="text" maxlength="150" required>
+      </div>
+      <div class="campo">
+        <label for="reserva-participantes">Cantidad de participantes</label>
+        <input id="reserva-participantes" type="number" min="1" value="1" required>
+        <p id="ayuda-capacidad" class="ayuda"></p>
+      </div>
+      <div class="botones">
+        <button type="submit">Confirmar reserva</button>
+        <button type="button" id="boton-cerrar-reserva" class="boton-secundario">Volver</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/api.js"></script>
+  <script src="js/grilla.js"></script>
+</body>
+</html>
