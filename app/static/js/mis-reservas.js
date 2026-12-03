@@ -76,7 +76,7 @@ function crearTarjeta(reserva) {
   titulo.textContent = reserva.titulo;
   const detalle = document.createElement("div");
   detalle.className = "texto-suave";
-  detalle.textContent = "Sala " + reserva.sala + " · " + reserva.participantes + " personas";
+  detalle.textContent = nombreDeSala(reserva.sala) + " · " + reserva.participantes + " personas";
   if (reserva.estado === "cancelada") {
     detalle.textContent = detalle.textContent + " · Cancelada: " + reserva.motivo_cancelacion;
   }

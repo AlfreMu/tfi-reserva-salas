@@ -92,7 +92,7 @@ async function guardarSala(evento) {
   try {
     if (id === "") {
       await llamarApi("POST", "/api/salas", datos);
-      mostrarAviso("Sala " + datos.nombre + " agregada.");
+      mostrarAviso(nombreDeSala(datos.nombre) + " agregada.");
     } else {
       await llamarApi("PATCH", "/api/salas/" + id, datos);
       mostrarAviso("Cambios guardados en " + datos.nombre + ".");
@@ -120,9 +120,9 @@ async function cambiarEstado(sala, activa) {
   try {
     await llamarApi("PATCH", "/api/salas/" + sala.id, { activa: activa });
     if (activa) {
-      mostrarAviso("Sala " + sala.nombre + " activada.");
+      mostrarAviso(nombreDeSala(sala.nombre) + " activada.");
     } else {
-      mostrarAviso("Sala " + sala.nombre + " desactivada. Sus reservas futuras se cancelaron.");
+      mostrarAviso(nombreDeSala(sala.nombre) + " desactivada. Sus reservas futuras se cancelaron.");
     }
     cargarSalas();
   } catch (error) {
@@ -143,7 +143,7 @@ async function eliminar(sala) {
   ocultarMensaje();
   try {
     await llamarApi("DELETE", "/api/salas/" + sala.id);
-    mostrarAviso("Sala " + sala.nombre + " eliminada.");
+    mostrarAviso(nombreDeSala(sala.nombre) + " eliminada.");
     cargarSalas();
   } catch (error) {
     mostrarMensaje(error.message, "error");

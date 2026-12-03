@@ -360,6 +360,14 @@ function conectarBuscador(campo, cuerpoTabla) {
 }
 
 // "2026-12-02" -> "miércoles 2 de diciembre"
+// "102" -> "Sala 102"; "Sala 510" queda igual (no repite "Sala").
+function nombreDeSala(nombre) {
+  if (nombre.toLowerCase().startsWith("sala")) {
+    return nombre;
+  }
+  return "Sala " + nombre;
+}
+
 function fechaEnPalabras(fecha) {
   const dia = new Date(fecha + "T12:00:00");
   return dia.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
