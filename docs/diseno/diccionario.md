@@ -179,7 +179,8 @@ reglas está en `docs/decisiones.md`.
 ## Carga inicial (`db/seed.sql`)
 
 - 12 salas de la sede de CREA, con su capacidad, piso y equipamiento.
-- Las áreas de la organización.
+- Áreas de ejemplo; al implementarlo en la organización se ajustan desde la
+  administración de áreas.
 - El administrador inicial **no** está en el seed: la aplicación lo crea al
   arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del archivo `.env`, así la
   contraseña nunca queda en el repositorio. Debe cambiarla en el primer ingreso.
