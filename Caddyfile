@@ -1,0 +1,9 @@
+# Caddy recibe los pedidos de internet y se los pasa a la aplicación.
+# Con solo poner el dominio, Caddy pide y renueva el certificado HTTPS
+# (Let's Encrypt) y redirige http:// a https:// automáticamente.
+# DOMINIO se define en el archivo .env del servidor.
+
+{$DOMINIO} {
+	reverse_proxy app:8000
+	encode gzip
+}

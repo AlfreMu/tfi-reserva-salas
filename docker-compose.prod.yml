@@ -1,0 +1,58 @@
+# Despliegue en el servidor (producción).
+# Diferencias con docker-compose.yml (desarrollo):
+# - La base de datos NO expone su puerto: solo la ve la aplicación.
+# - La aplicación tampoco se expone: el único que recibe tráfico de internet
+#   es Caddy, que agrega HTTPS (certificado automático) y le pasa los pedidos.
+# - El código va dentro de la imagen (no se monta la carpeta) y sin --reload.
+# - restart: unless-stopped -> todo vuelve a levantar solo si se reinicia o
+#   se prende el servidor.
+#
+# Uso:  docker compose -f docker-compose.prod.yml up -d --build
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reservas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: reservas
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - datos_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reservas -d reservas"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://reservas:${POSTGRES_PASSWORD}@db:5432/reservas
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips="*"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  datos_db:
+  caddy_datos:
+  caddy_config:
