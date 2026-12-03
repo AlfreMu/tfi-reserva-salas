@@ -1,0 +1,69 @@
+// Arquitectura: monolito en capas, tal como corre en el servidor. Se genera con Graphviz (motor dot),
+// con el mismo estilo que el DER.
+digraph arquitectura {
+    graph [rankdir=TB, nodesep=0.5, ranksep=0.45, pad=0.2, fontname="Arial", fontsize=12];
+    node  [shape=plaintext, fontname="Arial", fontsize=11];
+    edge  [color="#444444", fontname="Arial", fontsize=10, arrowsize=0.9];
+
+    navegador [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+        <tr><td bgcolor="#d9d9d9"><b>Navegador</b></td></tr>
+        <tr><td>Computadora o celular</td></tr>
+      </table>>];
+
+    subgraph cluster_server {
+    label=<<b>Servidor en la nube (AWS EC2): Docker Compose</b>>;
+    style=solid; color="#17a35c"; margin=18; labelloc=b;
+
+    caddy [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+        <tr><td bgcolor="#d9d9d9"><b>Caddy</b> (contenedor)</td></tr>
+        <tr><td>Único puerto abierto (80/443)<br/>Certificado HTTPS automático (Let's Encrypt)</td></tr>
+      </table>>];
+
+    subgraph cluster_app {
+        label=<<b>Aplicación (FastAPI, contenedor): un solo despliegue</b>>;
+        style=dashed; color="#666666"; margin=16; labelloc=b; labeljust=l;
+
+        frontend [label=<
+          <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+            <tr><td bgcolor="#d9d9d9"><b>Frontend</b></td></tr>
+            <tr><td>HTML, CSS y JavaScript estáticos<br/>Pantallas: login, grilla, reservas y administración</td></tr>
+          </table>>];
+
+        subgraph cluster_api {
+            label=<<b>API REST</b>>;
+            style=solid; color="#999999"; margin=12; labelloc=t;
+
+            rutas [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Rutas</b></td></tr>
+                <tr><td>Reciben el pedido HTTP y validan el formato de los datos</td></tr>
+              </table>>];
+            servicios [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Servicios</b></td></tr>
+                <tr><td>Reglas de negocio: horario, capacidad y permisos</td></tr>
+              </table>>];
+            datos [label=<
+              <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                <tr><td bgcolor="#d9d9d9"><b>Acceso a datos</b></td></tr>
+                <tr><td>Consultas SQL parametrizadas</td></tr>
+              </table>>];
+        }
+    }
+
+    db [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+        <tr><td bgcolor="#d9d9d9"><b>PostgreSQL 16</b> (contenedor)</td></tr>
+        <tr><td>Tablas, claves y restricciones<br/>No superposición de reservas (EXCLUDE)<br/>Puerto no expuesto a internet</td></tr>
+      </table>>];
+    }
+
+    navegador -> caddy    [label="  HTTPS"];
+    caddy -> frontend     [label="  páginas"];
+    caddy -> rutas        [label="  JSON"];
+    rutas -> servicios;
+    servicios -> datos;
+    datos -> db           [label="  SQL"];
+}

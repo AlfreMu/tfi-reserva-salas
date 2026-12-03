@@ -1,0 +1,83 @@
+// DER lógico (notación pata de gallo). Se genera con Graphviz (motor dot).
+digraph der_logico {
+    graph [rankdir=TB, nodesep=0.9, ranksep=0.7, pad=0.2, fontname="Arial"];
+    node  [shape=plaintext, fontname="Arial", fontsize=11];
+    edge  [dir=both, color="#444444", fontname="Arial", fontsize=10];
+
+    area [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        <tr><td colspan="3" bgcolor="#d9d9d9"><b>area</b></td></tr>
+        <tr><td align="left">id</td><td align="left">integer</td><td>PK</td></tr>
+        <tr><td align="left">nombre</td><td align="left">varchar(80)</td><td>UK</td></tr>
+        <tr><td align="left">activa</td><td align="left">boolean</td><td></td></tr>
+      </table>>];
+
+    usuario [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        <tr><td colspan="3" bgcolor="#d9d9d9"><b>usuario</b></td></tr>
+        <tr><td align="left">id</td><td align="left">integer</td><td>PK</td></tr>
+        <tr><td align="left">nombre</td><td align="left">varchar(80)</td><td></td></tr>
+        <tr><td align="left">apellido</td><td align="left">varchar(80)</td><td></td></tr>
+        <tr><td align="left">email</td><td align="left">varchar(120)</td><td>UK</td></tr>
+        <tr><td align="left">password_hash</td><td align="left">varchar(255)</td><td></td></tr>
+        <tr><td align="left">area_id</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">rol</td><td align="left">varchar(10)</td><td></td></tr>
+        <tr><td align="left">activo</td><td align="left">boolean</td><td></td></tr>
+        <tr><td align="left">debe_cambiar_password</td><td align="left">boolean</td><td></td></tr>
+        <tr><td align="left">sesion_version</td><td align="left">integer</td><td></td></tr>
+        <tr><td align="left">creado_en</td><td align="left">timestamptz</td><td></td></tr>
+      </table>>];
+
+    sala [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        <tr><td colspan="3" bgcolor="#d9d9d9"><b>sala</b></td></tr>
+        <tr><td align="left">id</td><td align="left">integer</td><td>PK</td></tr>
+        <tr><td align="left">nombre</td><td align="left">varchar(80)</td><td>UK</td></tr>
+        <tr><td align="left">capacidad</td><td align="left">integer</td><td></td></tr>
+        <tr><td align="left">ubicacion</td><td align="left">varchar(80)</td><td></td></tr>
+        <tr><td align="left">equipamiento</td><td align="left">varchar(255)</td><td></td></tr>
+        <tr><td align="left">activa</td><td align="left">boolean</td><td></td></tr>
+      </table>>];
+
+    reserva [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        <tr><td colspan="3" bgcolor="#d9d9d9"><b>reserva</b></td></tr>
+        <tr><td align="left">id</td><td align="left">integer</td><td>PK</td></tr>
+        <tr><td align="left">sala_id</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">usuario_id</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">area_id</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">titulo</td><td align="left">varchar(120)</td><td></td></tr>
+        <tr><td align="left">inicio</td><td align="left">timestamptz</td><td></td></tr>
+        <tr><td align="left">fin</td><td align="left">timestamptz</td><td></td></tr>
+        <tr><td align="left">participantes</td><td align="left">integer</td><td></td></tr>
+        <tr><td align="left">estado</td><td align="left">varchar(10)</td><td></td></tr>
+        <tr><td align="left">creada_en</td><td align="left">timestamptz</td><td></td></tr>
+        <tr><td align="left">cancelada_en</td><td align="left">timestamptz</td><td></td></tr>
+        <tr><td align="left">cancelada_por</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">motivo_cancelacion</td><td align="left">varchar(255)</td><td></td></tr>
+      </table>>];
+
+    auditoria [label=<
+      <table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        <tr><td colspan="3" bgcolor="#d9d9d9"><b>auditoria</b></td></tr>
+        <tr><td align="left">id</td><td align="left">integer</td><td>PK</td></tr>
+        <tr><td align="left">usuario_id</td><td align="left">integer</td><td>FK</td></tr>
+        <tr><td align="left">accion</td><td align="left">varchar(40)</td><td></td></tr>
+        <tr><td align="left">entidad</td><td align="left">varchar(20)</td><td></td></tr>
+        <tr><td align="left">entidad_id</td><td align="left">integer</td><td></td></tr>
+        <tr><td align="left">detalle</td><td align="left">varchar(255)</td><td></td></tr>
+        <tr><td align="left">creado_en</td><td align="left">timestamptz</td><td></td></tr>
+      </table>>];
+
+    { rank=same; usuario; sala; }
+
+    // tee = lado "uno"; odot = lado "cero o uno"; crow = lado "muchos".
+    // La cardinalidad exacta se escribe en cada extremo (1, 0..1, 0..N).
+    edge [arrowsize=1.2, labelfontsize=10, labeldistance=1.8, labelangle=35];
+    area    -> usuario [arrowtail=tee,  arrowhead=crow, taillabel="1",    headlabel="0..N", label="  pertenece a"];
+    usuario -> reserva [arrowtail=tee,  arrowhead=crow, taillabel="1",    headlabel="0..N", label="  realiza\n  (responsable)"];
+    usuario -> reserva [arrowtail=odot, arrowhead=crow, taillabel="0..1", headlabel="0..N", label="  cancela", style=dashed];
+    sala    -> reserva [arrowtail=tee,  arrowhead=crow, taillabel="1",    headlabel="0..N", label="  se reserva en"];
+    area    -> reserva [arrowtail=tee,  arrowhead=crow, taillabel="1",    headlabel="0..N", label="  se imputa a"];
+    usuario -> auditoria [arrowtail=tee, arrowhead=crow, taillabel="1",   headlabel="0..N", label="  registra"];
+}

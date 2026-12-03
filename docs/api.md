@@ -38,7 +38,7 @@ repetido) · 422 datos con formato inválido · 429 demasiados intentos.
  "cancelada_en": null, "cancelada_por": null, "motivo_cancelacion": null}
 ```
 
-## M1 Autenticación — `app/rutas/auth.py` (sesión A)
+## M1 Autenticación — `app/rutas/auth.py`
 
 | Método y ruta | Quién | Cuerpo | Respuesta |
 |---|---|---|---|
@@ -52,7 +52,7 @@ repetido) · 422 datos con formato inválido · 429 demasiados intentos.
 Si `debe_cambiar_password` es `true`, todas las rutas salvo `yo`, `logout` y
 `cambiar-password` responden 403; el frontend debe mostrar el cambio de contraseña.
 
-## M2 Usuarios — `app/rutas/usuarios.py` (sesión A, solo admin)
+## M2 Usuarios — `app/rutas/usuarios.py`, solo admin
 
 | Método y ruta | Cuerpo / parámetros | Respuesta |
 |---|---|---|
@@ -61,7 +61,7 @@ Si `debe_cambiar_password` es `true`, todas las rutas salvo `yo`, `logout` y
 | `POST /api/usuarios/{id}/restablecer-password` | — | 200 `{"password_temporal": "..."}` |
 | `GET /api/auditoria` | `?limite=100` | `[{id, usuario, accion, entidad, entidad_id, objeto, detalle, creado_en}]`. `objeto` es el nombre de lo afectado (null si se eliminó; el nombre queda en `detalle`). `detalle` es texto legible, ej. "Capacidad: 4 → 6". |
 
-## M3 Áreas — `app/rutas/areas.py` (sesión B)
+## M3 Áreas — `app/rutas/areas.py`
 
 | Método y ruta | Quién | Cuerpo / parámetros | Respuesta |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Si `debe_cambiar_password` es `true`, todas las rutas salvo `yo`, `logout` y
 | `PATCH /api/areas/{id}` | Admin | `{nombre?, activa?}` | 200 `Area` |
 | `DELETE /api/areas/{id}` | Admin | — | 204 · 409 si tiene usuarios o reservas (se conserva por trazabilidad: desactivarla) |
 
-## M4 Salas — `app/rutas/salas.py` (sesión B)
+## M4 Salas — `app/rutas/salas.py`
 
 | Método y ruta | Quién | Cuerpo / parámetros | Respuesta |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Si `debe_cambiar_password` es `true`, todas las rutas salvo `yo`, `logout` y
 | `PATCH /api/salas/{id}` | Admin | `{nombre?, capacidad?, ubicacion?, equipamiento?, activa?}` | 200 `Sala` · 400 capacidad menor que una reserva futura. Desactivar cancela sus reservas futuras. |
 | `DELETE /api/salas/{id}` | Admin | — | 204 · 409 si tiene reservas (se conserva por trazabilidad: desactivarla) |
 
-## M5 Disponibilidad y M6 Reservas — `app/rutas/reservas.py` (sesión B)
+## M5 Disponibilidad y M6 Reservas — `app/rutas/reservas.py`
 
 | Método y ruta | Quién | Cuerpo / parámetros | Respuesta |
 |---|---|---|---|
