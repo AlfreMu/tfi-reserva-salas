@@ -261,3 +261,29 @@ def test_debe_cambiar_password_puede_cerrar_sesion(client):
     crear_usuario("ana@crea.org.ar", debe_cambiar_password=True)
     login(client, "ana@crea.org.ar")
     assert client.post("/api/auth/logout").status_code == 204
+
+
+# --- Revisión final: casos borde ----------------------------------------
+
+def test_registro_nombre_en_blanco(client):
+    datos = dict(DATOS_REGISTRO, nombre="   ")
+    assert client.post("/api/auth/registro", json=datos).status_code == 400
+
+
+def test_admin_inicial_normaliza_el_email(conn, monkeypatch):
+    from app import config
+    from app.servicios.inicial import crear_admin_inicial
+    monkeypatch.setattr(config, "ADMIN_EMAIL", " Admin@CREA.org.ar ")
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "Clave.Inicial1")
+    crear_admin_inicial(conn)
+    fila = conn.execute("SELECT email, rol FROM usuario WHERE rol = 'admin'").fetchone()
+    assert fila["email"] == "admin@crea.org.ar"
+
+
+def test_admin_inicial_fuera_del_dominio_no_se_crea(conn, monkeypatch):
+    from app import config
+    from app.servicios.inicial import crear_admin_inicial
+    monkeypatch.setattr(config, "ADMIN_EMAIL", "admin@gmail.com")
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "Clave.Inicial1")
+    crear_admin_inicial(conn)
+    assert conn.execute("SELECT 1 FROM usuario WHERE rol = 'admin'").fetchone() is None

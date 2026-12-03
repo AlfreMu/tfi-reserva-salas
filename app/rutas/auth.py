@@ -70,6 +70,8 @@ def areas_para_registro(conn: psycopg.Connection = Depends(obtener_conexion)):
 @router.post("/registro", status_code=status.HTTP_201_CREATED)
 def registro(datos: Registro, conn: psycopg.Connection = Depends(obtener_conexion)):
     email = datos.email.lower()
+    if not datos.nombre.strip() or not datos.apellido.strip():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Completá nombre y apellido")
 
     dominio = email.split("@")[1]
     if dominio != config.ALLOWED_EMAIL_DOMAIN:

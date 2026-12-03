@@ -31,4 +31,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Tests con cobertura
-        run: pytest --cov=app --cov-report=term-missing
+        # Falla si la cobertura baja del 80 % (indicador del acta).
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80

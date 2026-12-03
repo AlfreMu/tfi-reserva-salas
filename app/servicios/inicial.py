@@ -17,6 +17,11 @@ def crear_admin_inicial(conn: psycopg.Connection) -> None:
     if not config.ADMIN_EMAIL or not config.ADMIN_PASSWORD:
         log.warning("No hay administrador: definí ADMIN_EMAIL y ADMIN_PASSWORD en .env")
         return
+    email = config.ADMIN_EMAIL.strip().lower()
+    # Misma regla que el registro: ninguna cuenta fuera del dominio (indicador del acta).
+    if not email.endswith("@" + config.ALLOWED_EMAIL_DOMAIN):
+        log.warning("ADMIN_EMAIL debe ser de @%s: no se crea el administrador", config.ALLOWED_EMAIL_DOMAIN)
+        return
     area = conn.execute("SELECT id FROM area ORDER BY id LIMIT 1").fetchone()
     if area is None:
         log.warning("No hay áreas cargadas: no se puede crear el administrador")
@@ -24,7 +29,7 @@ def crear_admin_inicial(conn: psycopg.Connection) -> None:
     conn.execute(
         "INSERT INTO usuario (nombre, apellido, email, password_hash, area_id, rol, activo, debe_cambiar_password) "
         "VALUES ('Administrador', 'Sistema', %s, %s, %s, 'admin', true, true)",
-        (config.ADMIN_EMAIL, hashear_password(config.ADMIN_PASSWORD), area["id"]),
+        (email, hashear_password(config.ADMIN_PASSWORD), area["id"]),
     )
     conn.commit()
-    log.info("Administrador inicial creado: %s", config.ADMIN_EMAIL)
+    log.info("Administrador inicial creado: %s", email)
